@@ -6,6 +6,7 @@ import remarkGfm from "remark-gfm";
 
 import {
 
+  API_BASE_URL,
   getCurrentUser,
 
   getFitnessMetrics,
@@ -242,7 +243,7 @@ function Dashboard() {
       const loadTodayWorkout = async () => {
         const token = localStorage.getItem("bodyiq_token");
         if (!token) return null;
-        const response = await fetch("http://127.0.0.1:8000/workouts/today", {
+        const response = await fetch(`${API_BASE_URL}/workouts/today`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) throw new Error("Could not load today's workout session.");
@@ -252,7 +253,7 @@ function Dashboard() {
       const loadWorkoutHistory = async () => {
         const token = localStorage.getItem("bodyiq_token");
         if (!token) return [];
-        const response = await fetch("http://127.0.0.1:8000/workouts/history?limit=10", {
+        const response = await fetch(`${API_BASE_URL}/workouts/history?limit=10`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!response.ok) throw new Error("Could not load workout history.");
@@ -366,7 +367,7 @@ function Dashboard() {
 
       const response = await fetch(
 
-        `http://127.0.0.1:8000/progress/${todayKey}`,
+        `${API_BASE_URL}/progress/${todayKey}`,
 
         {
 
@@ -447,7 +448,7 @@ function Dashboard() {
   const workoutApi = async (path, options = {}) => {
     const token = localStorage.getItem("bodyiq_token");
     if (!token) throw new Error("Please log in again before using workout tracking.");
-    const response = await fetch(`http://127.0.0.1:8000${path}`, {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",
@@ -551,7 +552,7 @@ function Dashboard() {
       setActivityCalories(String(Math.round(session.calories_burned ?? 0)));
       await refreshDailyProgress();
       const token = localStorage.getItem("bodyiq_token");
-      const historyResponse = await fetch("http://127.0.0.1:8000/workouts/history?limit=10", {
+      const historyResponse = await fetch(`${API_BASE_URL}/workouts/history?limit=10`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (historyResponse.ok) setWorkoutHistory(await historyResponse.json());
@@ -579,7 +580,7 @@ function Dashboard() {
     setAiSending(true);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/ai/chat", {
+      const response = await fetch(`${API_BASE_URL}/ai/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,4 +1,6 @@
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 import app.database.model_registry
 from app.core.config import settings
@@ -7,8 +9,8 @@ from app.fitness.router import router as fitness_router
 from app.ai.router import router as ai_router
 from app.api.users import router as users_router
 from app.api.progress import router as progress_router
-from fastapi.middleware.cors import CORSMiddleware
 from app.api.workouts import router as workouts_router
+
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -17,17 +19,23 @@ app = FastAPI(
 )
 
 
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+if settings.FRONTEND_URL:
+    allowed_origins.append(settings.FRONTEND_URL.rstrip("/"))
+
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 app.include_router(auth_router)
 app.include_router(fitness_router)
@@ -43,6 +51,7 @@ def root():
         "message": "Welcome to BodyIQ API 🚀",
         "version": settings.APP_VERSION
     }
+
 
 @app.get("/health")
 def health():
